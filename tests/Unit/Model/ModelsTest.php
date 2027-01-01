@@ -188,6 +188,7 @@ final class ModelsTest extends TestCase
         yield 'null release date' => [Spec::with($release, 'releaseDate', null), 'Field result.releaseDate must be a date (YYYY-MM-DD).'];
         yield 'date that does not exist' => [Spec::with($release, 'eolFrom', '2027-02-30'), 'Field result.eolFrom must be a date (YYYY-MM-DD).'];
         yield 'date with time' => [Spec::with($release, 'eolFrom', '2027-04-01T00:00:00Z'), 'Field result.eolFrom must be a date (YYYY-MM-DD).'];
+        yield 'date with a NUL character' => [Spec::with($release, 'eolFrom', "2027-04-01\0"), 'Field result.eolFrom must be a date (YYYY-MM-DD).'];
         yield 'date as boolean' => [Spec::with($release, 'eolFrom', false), 'Field result.eolFrom must be a date (YYYY-MM-DD).'];
         yield 'missing nullable eolFrom' => [Spec::without($release, 'eolFrom'), 'Field result.eolFrom is missing.'];
         yield 'missing nullable latest' => [Spec::without($release, 'latest'), 'Field result.latest is missing.'];
@@ -260,6 +261,7 @@ final class ModelsTest extends TestCase
         yield 'day that does not exist' => ['2023-02-30T10:00:00+00:00'];
         yield 'hour that does not exist' => ['2026-10-29T25:00:00Z'];
         yield 'space instead of T' => ['2026-10-29 00:09:58+00:00'];
+        yield 'NUL character' => ["2026-10-29T00:09:58Z\0"];
         yield 'number' => [1_761_696_598];
         yield 'null' => [null];
     }

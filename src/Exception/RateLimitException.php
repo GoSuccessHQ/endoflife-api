@@ -75,6 +75,11 @@ final class RateLimitException extends ApiException
      */
     private static function parseHttpDate(string $value): ?DateTimeImmutable
     {
+        if (str_contains($value, "\0")) {
+            // createFromFormat() would throw a ValueError.
+            return null;
+        }
+
         $utc = new DateTimeZone('UTC');
 
         foreach (self::HTTP_DATE_FORMATS as $format) {
