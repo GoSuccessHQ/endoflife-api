@@ -140,6 +140,7 @@ final class ResourcesTest extends TestCase
     {
         yield 'empty product' => [static fn(EndOfLife $eol): mixed => $eol->products->get('')];
         yield 'product ..' => [static fn(EndOfLife $eol): mixed => $eol->products->latestRelease('..')];
+        yield 'product full' => [static fn(EndOfLife $eol): mixed => $eol->products->get('full')];
         yield 'empty release' => [static fn(EndOfLife $eol): mixed => $eol->products->release('php', '')];
         yield 'release .' => [static fn(EndOfLife $eol): mixed => $eol->products->release('php', '.')];
         yield 'empty category' => [static fn(EndOfLife $eol): mixed => $eol->categories->products('')];
