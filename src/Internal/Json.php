@@ -20,6 +20,12 @@ use stdClass;
  */
 final class Json
 {
+    /**
+     * The `date-time` of RFC 3339, section 5.6, which also allows lower case.
+     * createFromFormat() alone would take zone names and shortened offsets.
+     */
+    private const string TIME_PATTERN = '/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):\d{2}:\d{2}(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/Di';
+
     /** RFC 3339 with and without fractions; `P` also accepts `Z`. */
     private const array TIME_FORMATS = ['Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s.uP'];
 
@@ -141,8 +147,8 @@ final class Json
     {
         $value = $data[$key] ?? null;
 
-        // createFromFormat() throws a ValueError for a NUL byte.
-        if (\is_string($value) && !str_contains($value, "\0")) {
+        if (\is_string($value) && preg_match(self::TIME_PATTERN, $value) === 1) {
+            $value = strtoupper($value);
             // PHP reads at most six fractional digits; RFC 3339 allows more.
             $value = (string) preg_replace('/(\.\d{6})\d+/', '$1', $value, 1);
 
