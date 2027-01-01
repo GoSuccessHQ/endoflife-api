@@ -6,6 +6,7 @@ namespace GoSuccess\EndOfLife\Tests\Unit\Http;
 
 use GoSuccess\EndOfLife\Exception\TransportException;
 use GoSuccess\EndOfLife\Http\CurlHttpClient;
+use GoSuccess\EndOfLife\Http\HttpClient;
 use GoSuccess\EndOfLife\Http\Method;
 use GoSuccess\EndOfLife\Http\Request;
 use GoSuccess\EndOfLife\Http\Response;
@@ -71,6 +72,29 @@ final class CurlHttpClientTest extends TestCase
         $this->expectException(TransportException::class);
 
         new CurlHttpClient()->send(new Request(Method::Get, 'file:///etc/hostname'));
+    }
+
+    public function testWorksWithoutTheConstantsOfLibcurl785(): void
+    {
+        // PHP 8.4 accepts libcurl 7.61, but defines CURLOPT_PROTOCOLS_STR only from
+        // 7.85 on. A constant cannot be undefined, so a copy of the class asks for
+        // one that never exists.
+        $code = (string) file_get_contents(__DIR__ . '/../../../src/Http/CurlHttpClient.php');
+        $code = str_replace(['CURLOPT_PROTOCOLS_STR', 'final class CurlHttpClient'], ['CURLOPT_PROTOCOLS_STR_MISSING', 'final class OldLibcurlHttpClient'], $code);
+        eval(substr($code, \strlen('<?php')));
+        $class = 'GoSuccess\\EndOfLife\\Http\\OldLibcurlHttpClient';
+        self::assertTrue(class_exists($class, false));
+        $client = new $class();
+        self::assertInstanceOf(HttpClient::class, $client);
+
+        self::assertSame(200, $client->send(new Request(Method::Get, $this->uri('/echo')))->statusCode);
+
+        try {
+            $client->send(new Request(Method::Get, 'file:///etc/hostname'));
+            self::fail('Expected a TransportException.');
+        } catch (TransportException $e) {
+            self::assertSame(\CURLE_UNSUPPORTED_PROTOCOL, $e->getCode());
+        }
     }
 
     public function testReusesTheHandleAcrossRequests(): void
