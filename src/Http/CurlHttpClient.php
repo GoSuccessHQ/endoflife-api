@@ -68,8 +68,6 @@ final class CurlHttpClient implements HttpClient
             \CURLOPT_CUSTOMREQUEST => $request->method->value,
             // Responses are used as received; the client follows a redirect itself.
             \CURLOPT_FOLLOWLOCATION => false,
-            // Never file://, ftp:// or the like, whatever the URI says.
-            \CURLOPT_PROTOCOLS_STR => 'http,https',
             \CURLOPT_ENCODING => '',
             \CURLOPT_HTTPHEADER => $this->formatHeaders($request->headers),
             \CURLOPT_CONNECTTIMEOUT_MS => $this->milliseconds($request->connectTimeout ?? $this->connectTimeout),
@@ -95,6 +93,14 @@ final class CurlHttpClient implements HttpClient
                 return \strlen($chunk);
             },
         ];
+
+        // Never file://, ftp:// or the like, whatever the URI says. PHP has the
+        // string option only when built against libcurl 7.85 or newer.
+        if (\defined('CURLOPT_PROTOCOLS_STR')) {
+            $options[\CURLOPT_PROTOCOLS_STR] = 'http,https';
+        } else {
+            $options[\CURLOPT_PROTOCOLS] = \CURLPROTO_HTTP | \CURLPROTO_HTTPS;
+        }
 
         $timeout = $request->timeout ?? $this->timeout;
         $options[\CURLOPT_TIMEOUT_MS] = $this->milliseconds($timeout);
