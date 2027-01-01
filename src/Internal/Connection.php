@@ -84,8 +84,11 @@ final class Connection
         try {
             // Objects stay objects, so {} and [] remain distinct; see Json::object().
             $data = json_decode($response->body, false, 512, \JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            $data = null;
+        } catch (JsonException $e) {
+            // An stdClass cannot have a name that starts with a NUL character; an array
+            // can, but then {} and [] of this answer are the same.
+            $data = $e->getCode() === \JSON_ERROR_INVALID_PROPERTY_NAME ? json_decode($response->body, true) : null;
+            $data = \is_array($data) && !array_is_list($data) ? (object) $data : null;
         }
 
         if (!$data instanceof stdClass) {

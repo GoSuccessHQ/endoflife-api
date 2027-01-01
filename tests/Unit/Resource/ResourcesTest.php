@@ -172,6 +172,13 @@ final class ResourcesTest extends TestCase
         self::assertSame(['x', null], $release?->result->custom);
     }
 
+    public function testFieldNamesThatStartWithANulCharacterAreRead(): void
+    {
+        $release = self::releaseWithCustom('{"build":"x"}', static fn(string $body): string => str_replace('"build"', '"\\u0000x"', $body));
+
+        self::assertSame(["\0x" => 'x'], $release?->result->custom);
+    }
+
     public function testAnEmptyObjectOfCustomFieldsIsRead(): void
     {
         self::assertSame([], self::releaseWithCustom('{}')?->result->custom);
@@ -205,10 +212,14 @@ final class ResourcesTest extends TestCase
         new EndOfLife(httpClient: new MockHttpClient(new Response(200, $body)))->index();
     }
 
-    private static function releaseWithCustom(string $custom): ?ProductReleaseResponse
+    /**
+     * @param (Closure(string): string)|null $edit Changes the JSON of the answer.
+     */
+    private static function releaseWithCustom(string $custom, ?Closure $edit = null): ?ProductReleaseResponse
     {
         $example = Spec::with(Spec::example('ProductReleaseResponse'), 'result.custom', json_decode($custom));
-        $http = new MockHttpClient(new Response(200, (string) json_encode($example)));
+        $body = (string) json_encode($example);
+        $http = new MockHttpClient(new Response(200, $edit === null ? $body : $edit($body)));
 
         return new EndOfLife(httpClient: $http)->products->release('ubuntu', '22.04');
     }
