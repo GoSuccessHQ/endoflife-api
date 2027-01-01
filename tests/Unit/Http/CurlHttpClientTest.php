@@ -173,6 +173,19 @@ final class CurlHttpClientTest extends TestCase
         }
     }
 
+    public function testTransportErrorMessageOmitsTheCredentials(): void
+    {
+        $port = LocalServer::closedPort();
+
+        try {
+            new CurlHttpClient(connectTimeout: 1.0)->send(new Request(Method::Get, "http://user:secret@127.0.0.1:{$port}/products"));
+            self::fail('Expected a TransportException.');
+        } catch (TransportException $e) {
+            self::assertStringContainsString("http://127.0.0.1:{$port}/products", $e->getMessage());
+            self::assertStringNotContainsString('secret', $e->getMessage());
+        }
+    }
+
     /**
      * @return non-empty-string
      */

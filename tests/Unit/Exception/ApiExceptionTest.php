@@ -95,6 +95,21 @@ final class ApiExceptionTest extends TestCase
         self::assertSame('GET https://endoflife.date/api/v1/products/php failed with HTTP 301 to https://example.com/', $exception->getMessage());
     }
 
+    public function testTheMessageOmitsCredentialsAndQuery(): void
+    {
+        $request = new Request(Method::Get, 'https://user:p@ss@localhost:8080/api/v1/products?token=secret');
+        $exception = ApiException::fromResponse(new Response(403), $request);
+
+        self::assertSame('GET https://localhost:8080/api/v1/products failed with HTTP 403', $exception->getMessage());
+    }
+
+    public function testTheMessageOmitsCredentialsOfARedirectTarget(): void
+    {
+        $exception = ApiException::fromResponse(new Response(301, '', ['location' => 'https://user:secret@example.com/']), $this->request());
+
+        self::assertStringEndsWith('failed with HTTP 301 to https://example.com/', $exception->getMessage());
+    }
+
     public function testShortensHugeBodiesWithoutBreakingUtf8(): void
     {
         // One ASCII byte first, so that the cut after 300 bytes splits an "ä".
