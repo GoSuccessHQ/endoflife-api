@@ -260,6 +260,13 @@ final class ModelsTest extends TestCase
         yield 'without zone' => ['2026-10-29T00:09:58'];
         yield 'day that does not exist' => ['2023-02-30T10:00:00+00:00'];
         yield 'hour that does not exist' => ['2026-10-29T25:00:00Z'];
+        yield 'zone name' => ['2026-10-29T00:09:58 Europe/Berlin'];
+        yield 'zone abbreviation' => ['2026-10-29T00:09:58EST'];
+        yield 'offset without minutes' => ['2026-10-29T00:09:58+2'];
+        yield 'offset without colon' => ['2026-10-29T00:09:58+0200'];
+        yield 'hour 24' => ['2026-10-29T24:00:00Z'];
+        yield 'single-digit hour' => ['2026-10-29T0:09:58Z'];
+        yield 'trailing line break' => ["2026-10-29T00:09:58Z\n"];
         yield 'space instead of T' => ['2026-10-29 00:09:58+00:00'];
         yield 'NUL character' => ["2026-10-29T00:09:58Z\0"];
         yield 'number' => [1_761_696_598];
@@ -298,6 +305,7 @@ final class ModelsTest extends TestCase
     {
         yield 'offset' => ['2026-10-29T02:09:58+02:00', '2026-10-29T00:09:58.000000+00:00'];
         yield 'zulu' => ['2026-10-29T00:09:58Z', '2026-10-29T00:09:58.000000+00:00'];
+        yield 'lower case' => ['2026-10-29t00:09:58z', '2026-10-29T00:09:58.000000+00:00'];
         yield 'fraction' => ['2026-10-29T00:09:58.123456789Z', '2026-10-29T00:09:58.123456+00:00'];
     }
 
