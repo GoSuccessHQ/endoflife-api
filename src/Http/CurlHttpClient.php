@@ -190,10 +190,10 @@ final class CurlHttpClient implements HttpClient
     }
 
     /**
-     * Drop the query string from error messages.
+     * Drop the query string and the credentials (`user:pass@`) from error messages.
      */
     private function redact(string $uri): string
     {
-        return explode('?', $uri, 2)[0];
+        return (string) preg_replace('~^([^/?#]+//)[^/?#]*@~', '$1', explode('?', $uri, 2)[0]);
     }
 }

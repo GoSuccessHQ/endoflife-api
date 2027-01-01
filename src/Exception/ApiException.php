@@ -40,7 +40,8 @@ class ApiException extends RuntimeException implements EndOfLifeException
     public static function fromResponse(Response $response, Request $request, ?float $now = null): self
     {
         $status = $response->statusCode;
-        $target = explode('?', $request->uri, 2)[0];
+        // Without the query string and the credentials (`user:pass@`).
+        $target = self::withoutCredentials(explode('?', $request->uri, 2)[0]);
         $message = "{$request->method->value} {$target} failed with HTTP {$status}";
 
         if ($response->reasonPhrase !== '') {
@@ -51,7 +52,7 @@ class ApiException extends RuntimeException implements EndOfLifeException
         $location = $response->header('location');
 
         if ($status >= 300 && $status < 400 && $location !== '') {
-            $message .= " to {$location}";
+            $message .= ' to ' . self::withoutCredentials($location);
         } elseif ($detail !== null) {
             $message .= ": {$detail}";
         }
@@ -67,5 +68,10 @@ class ApiException extends RuntimeException implements EndOfLifeException
             $status >= 500 => new ServerException(...$arguments),
             default => new self(...$arguments),
         };
+    }
+
+    private static function withoutCredentials(string $uri): string
+    {
+        return (string) preg_replace('~^([^/?#]*//)[^/?#]*@~', '$1', $uri);
     }
 }
