@@ -151,6 +151,7 @@ final class ApiExceptionTest extends TestCase
         yield 'day beyond the month' => ['Thu, 32 Oct 2015 07:28:00 GMT'];
         yield 'other zone' => ['Wed, 21 Oct 2015 07:28:00 CET'];
         yield 'lower case' => ['wed, 21 oct 2015 07:28:00 GMT'];
+        yield 'NUL character' => ["Wed, 21 Oct 2015\0 07:28:00 GMT"];
         yield 'ISO 8601' => ['2015-10-21T07:28:00Z'];
     }
 

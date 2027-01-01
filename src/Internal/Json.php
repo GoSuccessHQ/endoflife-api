@@ -110,7 +110,8 @@ final class Json
     {
         $value = $data[$key] ?? null;
 
-        if (\is_string($value)) {
+        // createFromFormat() throws a ValueError for a NUL byte.
+        if (\is_string($value) && !str_contains($value, "\0")) {
             $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));
 
             if ($date !== false && $date->format('Y-m-d') === $value) {
@@ -140,7 +141,8 @@ final class Json
     {
         $value = $data[$key] ?? null;
 
-        if (\is_string($value)) {
+        // createFromFormat() throws a ValueError for a NUL byte.
+        if (\is_string($value) && !str_contains($value, "\0")) {
             // PHP reads at most six fractional digits; RFC 3339 allows more.
             $value = (string) preg_replace('/(\.\d{6})\d+/', '$1', $value, 1);
 
