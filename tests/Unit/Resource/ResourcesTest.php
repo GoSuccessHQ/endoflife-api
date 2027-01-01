@@ -7,6 +7,7 @@ namespace GoSuccess\EndOfLife\Tests\Unit\Resource;
 use Closure;
 use GoSuccess\EndOfLife\EndOfLife;
 use GoSuccess\EndOfLife\Exception\NotFoundException;
+use GoSuccess\EndOfLife\Exception\SerializationException;
 use GoSuccess\EndOfLife\Http\Response;
 use GoSuccess\EndOfLife\Model\FullProductListResponse;
 use GoSuccess\EndOfLife\Model\IdentifierListResponse;
@@ -162,6 +163,54 @@ final class ResourcesTest extends TestCase
         } catch (InvalidArgumentException) {
             self::assertSame(0, $http->callCount());
         }
+    }
+
+    public function testCustomFieldsNamedLikeListIndexesAreRead(): void
+    {
+        $release = self::releaseWithCustom('{"0":"x","1":null}');
+
+        self::assertSame(['x', null], $release?->result->custom);
+    }
+
+    public function testAnEmptyObjectOfCustomFieldsIsRead(): void
+    {
+        self::assertSame([], self::releaseWithCustom('{}')?->result->custom);
+    }
+
+    public function testAnEmptyListIsNoObject(): void
+    {
+        $this->expectException(SerializationException::class);
+        $this->expectExceptionMessage('Field result.custom must be an object.');
+
+        self::releaseWithCustom('[]');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function objectsInsteadOfLists(): iterable
+    {
+        yield 'empty' => ['{}'];
+        yield 'keyed like a list' => ['{"0":{"name":"tags","uri":"https://endoflife.date/tags/"}}'];
+    }
+
+    #[DataProvider('objectsInsteadOfLists')]
+    public function testAnObjectIsNoList(string $result): void
+    {
+        $body = '{"schema_version":"1.2.1","generated_at":"2026-10-29T00:09:58Z","total":3,"result":' . $result . '}';
+
+        $this->expectException(SerializationException::class);
+        $this->expectExceptionMessage('Field result must be a list.');
+
+        new EndOfLife(httpClient: new MockHttpClient(new Response(200, $body)))->index();
+    }
+
+    private static function releaseWithCustom(string $custom): ?ProductReleaseResponse
+    {
+        $example = Spec::with(Spec::example('ProductReleaseResponse'), 'result.custom', json_decode($custom));
+        $http = new MockHttpClient(new Response(200, (string) json_encode($example)));
+
+        return new EndOfLife(httpClient: $http)->products->release('ubuntu', '22.04');
     }
 
     public function testACustomBaseUri(): void

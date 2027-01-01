@@ -372,6 +372,7 @@ final class ConnectionTest extends TestCase
         yield 'empty' => [''];
         yield 'html' => ['<!DOCTYPE html><html></html>'];
         yield 'list' => ['[{"name":"php"}]'];
+        yield 'empty list' => ['[]'];
         yield 'string' => ['"php"'];
         yield 'broken' => ['{"name":'];
     }

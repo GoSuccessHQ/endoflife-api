@@ -7,6 +7,7 @@ namespace GoSuccess\EndOfLife\Internal;
 use DateTimeImmutable;
 use DateTimeZone;
 use GoSuccess\EndOfLife\Exception\SerializationException;
+use stdClass;
 
 /**
  * Typed reads from decoded JSON objects, as strict as the specification: a
@@ -158,7 +159,8 @@ final class Json
     }
 
     /**
-     * A JSON object; `{}` decodes to an empty array and is one.
+     * The fields of a JSON object. The client decodes one to an `stdClass`, and only
+     * a JSON list to an array; an array with names as keys counts as an object too.
      *
      * @param array<array-key, mixed> $data
      *
@@ -168,7 +170,9 @@ final class Json
     {
         $value = $data[$key] ?? null;
 
-        if (!\is_array($value) || ($value !== [] && array_is_list($value))) {
+        if ($value instanceof stdClass) {
+            $value = (array) $value;
+        } elseif (!\is_array($value) || array_is_list($value)) {
             throw self::invalid($path, $key, 'an object');
         }
 

@@ -16,6 +16,7 @@ use GoSuccess\EndOfLife\Http\Request;
 use GoSuccess\EndOfLife\Http\Response;
 use InvalidArgumentException;
 use JsonException;
+use stdClass;
 
 /**
  * Sends the requests of all resources: adds the shared headers and timeouts,
@@ -81,18 +82,21 @@ final class Connection
         $endpoint = "{$request->method->value} {$path}";
 
         try {
-            $data = json_decode($response->body, true, 512, \JSON_THROW_ON_ERROR);
+            // Objects stay objects, so {} and [] remain distinct; see Json::object().
+            $data = json_decode($response->body, false, 512, \JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             $data = null;
         }
 
-        if (!\is_array($data) || ($data !== [] && array_is_list($data))) {
+        if (!$data instanceof stdClass) {
             throw new SerializationException("{$endpoint} (HTTP {$response->statusCode}): the body is not a JSON object.");
         }
 
         try {
-            /** @var array<string, mixed> $data */
-            return $map($data);
+            /** @var array<string, mixed> $fields */
+            $fields = (array) $data;
+
+            return $map($fields);
         } catch (SerializationException $e) {
             throw new SerializationException("{$endpoint} (HTTP {$response->statusCode}): {$e->getMessage()}", 0, $e);
         }
