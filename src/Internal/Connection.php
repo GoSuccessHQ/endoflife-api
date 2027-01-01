@@ -157,7 +157,7 @@ final class Connection
                 return [$request, $response];
             }
 
-            $request = $this->request($target);
+            $request = $this->request(self::withCredentials($target, $request->uri));
             $redirects++;
         }
     }
@@ -230,6 +230,27 @@ final class Connection
         $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
 
         return "{$scheme}://{$host}:{$port}";
+    }
+
+    /**
+     * A redirect target on the same origin, with the credentials (`user:pass@`)
+     * of the redirected request unless it names its own.
+     *
+     * @param non-empty-string $target
+     *
+     * @return non-empty-string
+     */
+    private static function withCredentials(string $target, string $base): string
+    {
+        $credentials = '~^[^/?#]+//([^/?#]*@)~';
+
+        if (preg_match($credentials, $target) === 1 || preg_match($credentials, $base, $matches) !== 1) {
+            return $target;
+        }
+
+        [$scheme, $rest] = explode('//', $target, 2) + [1 => ''];
+
+        return "{$scheme}//{$matches[1]}{$rest}";
     }
 
     /**

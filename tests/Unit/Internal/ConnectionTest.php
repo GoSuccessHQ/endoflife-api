@@ -212,6 +212,28 @@ final class ConnectionTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function redirectTargetsWithCredentials(): iterable
+    {
+        yield 'absolute path' => ['/api/v1/products/ubuntu/', 'http://us%40er:p$1@localhost:8080/api/v1/products/ubuntu/'];
+        yield 'relative path' => ['ubuntu', 'http://us%40er:p$1@localhost:8080/api/v1/products/ubuntu'];
+        yield 'protocol-relative' => ['//localhost:8080/ubuntu', 'http://us%40er:p$1@localhost:8080/ubuntu'];
+        yield 'absolute' => ['http://localhost:8080/ubuntu?a=//b@c', 'http://us%40er:p$1@localhost:8080/ubuntu?a=//b@c'];
+        yield 'with its own credentials' => ['http://other@localhost:8080/ubuntu', 'http://other@localhost:8080/ubuntu'];
+    }
+
+    #[DataProvider('redirectTargetsWithCredentials')]
+    public function testARedirectKeepsTheCredentialsOfTheBaseUri(string $location, string $expected): void
+    {
+        $http = new MockHttpClient(new Response(301, '', ['location' => $location]), new Response(200, '{}'));
+
+        new Connection('http://us%40er:p$1@localhost:8080/api/v1', new ClientOptions(), $http)->get('/products/ubuntu-linux', self::raw(...));
+
+        self::assertSame($expected, $http->requests[1]->uri);
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function foreignTargets(): iterable
