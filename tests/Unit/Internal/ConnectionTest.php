@@ -16,9 +16,11 @@ use GoSuccess\EndOfLife\Http\Response;
 use GoSuccess\EndOfLife\Internal\Connection;
 use GoSuccess\EndOfLife\Internal\Json;
 use GoSuccess\EndOfLife\Tests\Support\MockHttpClient;
+use GoSuccess\EndOfLife\Tests\Support\SleepLog;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Connection::class)]
@@ -172,6 +174,21 @@ final class ConnectionTest extends TestCase
 
         // 0.05 s, then 0.1 s capped at 0.08 s.
         self::assertGreaterThanOrEqual(0.13, microtime(true) - $start);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALongRetryDelayIsWaitedInFull(): void
+    {
+        require __DIR__ . '/../../Support/usleep.php';
+
+        $http = new MockHttpClient(new Response(503), new Response(200, '{}'));
+        $options = new ClientOptions(maxRetries: 1, retryBaseDelay: 9000.5, maxRetryDelay: 9000.5);
+
+        self::connection($http, $options)->get('/', self::raw(...));
+
+        self::assertSame(9_000_500_000, array_sum(SleepLog::$microseconds));
+        // usleep() takes 32 bits of microseconds and wraps beyond them.
+        self::assertLessThan(2 ** 32, max([0, ...SleepLog::$microseconds]));
     }
 
     public function testRelativeRedirectOfARenamedProductIsFollowed(): void
