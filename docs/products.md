@@ -15,9 +15,9 @@ which the client follows.
 | `latestRelease($product)` | `GET /products/{product}/releases/latest` | `product_release_latest` | `?ProductReleaseResponse` |
 
 The lookups return `null` when the API answers `404`: it does not know the
-product, or the release cycle in it. An empty name, `.` and `..` throw an
-`InvalidArgumentException` without a request, since they would address
-another endpoint.
+product, or the release cycle in it. An empty name, `.` and `..`, and `full` in
+`get()`, throw an `InvalidArgumentException` without a request, since they
+would address another endpoint.
 
 ## The release cycles of a product
 

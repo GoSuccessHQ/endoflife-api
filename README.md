@@ -99,8 +99,9 @@ All but `TransportException` and `SerializationException` extend `ApiException`
 with `statusCode` and the raw `responseBody`. The API's `404` is its HTML error
 page; the message leaves it out.
 
-An empty name, `.` and `..` throw an `InvalidArgumentException` without a
-request, since they would address another endpoint.
+An empty name, `.` and `..`, and `full` in `products->get()`, throw an
+`InvalidArgumentException` without a request, since they would address another
+endpoint.
 
 ## Configuration and custom transport
 

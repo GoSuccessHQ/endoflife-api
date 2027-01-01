@@ -59,13 +59,18 @@ final class Products
      *
      * @param string $product Name or alias of the product, e.g. `php`.
      *
-     * @throws InvalidArgumentException for an empty name, `.` or `..`
+     * @throws InvalidArgumentException for an empty name, `.`, `..` or `full`, which
+     *                                  addresses {@see full()}
      * @throws ApiException
      * @throws TransportException
      * @throws SerializationException
      */
     public function get(string $product): ?ProductResponse
     {
+        if ($product === 'full') {
+            throw new InvalidArgumentException('The product name must not be "full": it addresses the list of all products, see full().');
+        }
+
         return $this->connection->find('/products/' . Connection::segment($product, 'product'), ProductResponse::fromJson(...));
     }
 
