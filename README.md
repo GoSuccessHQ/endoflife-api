@@ -109,7 +109,9 @@ request, since they would address another endpoint.
 `maxRetryDelay` (5 s) of the exponential backoff, `maxRedirects` (3) and
 `userAgent`. Each redirect hop is retried on its own, so a request makes at
 most `(maxRedirects + 1) × (maxRetries + 1)` attempts. The timeouts travel with
-every request, so they also apply through a custom transport.
+every request, so they also apply through a custom transport. A `timeout` of
+`0.0` removes the total limit; the default transport still aborts a request
+that receives no data for 60 seconds, also while it waits for the first byte.
 
 A custom transport implements `GoSuccess\EndOfLife\Http\HttpClient`. With
 Laravel's Http facade:
