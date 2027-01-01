@@ -19,7 +19,9 @@ final readonly class ClientOptions
      * the transport was created with.
      *
      * @param float  $timeout        Maximum duration of a request in seconds; `0.0` means
-     *                               no limit.
+     *                               no total limit, but the default transport still
+     *                               aborts after 60 seconds without any data, also
+     *                               while it waits for the first byte.
      * @param float  $connectTimeout Maximum duration of the connection phase in seconds.
      * @param int    $maxRetries     How often a request is retried after a network failure
      *                               or a server error (5xx), e.g. a `502` or `503` of
