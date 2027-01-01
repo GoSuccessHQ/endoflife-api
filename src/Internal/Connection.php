@@ -30,6 +30,9 @@ final class Connection
     /** Statuses whose `Location` the client follows. */
     private const array REDIRECTS = [301, 302, 303, 307, 308];
 
+    /** Seconds of a single usleep() call. */
+    private const float MAX_SLEEP = 1000.0;
+
     /** @var non-empty-string */
     private readonly string $baseUri;
 
@@ -208,8 +211,11 @@ final class Connection
     {
         $delay = min($this->options->maxRetryDelay, $this->options->retryBaseDelay * (2 ** $attempt));
 
-        if ($delay > 0.0) {
-            usleep((int) ($delay * 1_000_000));
+        // In parts: usleep() takes 32 bits of microseconds, about 4,294 seconds.
+        while ($delay > 0.0) {
+            $part = min($delay, self::MAX_SLEEP);
+            usleep((int) ($part * 1_000_000));
+            $delay -= $part;
         }
     }
 
